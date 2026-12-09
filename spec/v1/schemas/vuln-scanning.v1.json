@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evidencepack.org/types/evidencepack/vuln-scanning@v1.json",
+  "description": "Normalized vulnerability scanning evidence for one system, such as AWS or GitHub. Each entry in scanners gives one scanner's coverage and its open findings by severity. A finding is overdue when it is critical and open more than 30 days, or high and open more than 90 days. When a system has several accounts, scanners holds totals across all of them, and scopes lists each account at the audit level. A *_present flag is then true when it is true in any scope. Every metric is optional. Below the audit level, counts are left out, and the *_present flags are written instead",
+  "type": "object",
+  "required": ["schema_version", "collected_at", "provider", "scanners"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+$",
+      "description": "Output schema version this artifact was emitted at."
+    },
+    "collected_at": {
+      "$ref": "#/$defs/timestamp",
+      "description": "When the collection ran."
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The system the scanners run in, such as aws or github"
+    },
+    "scanners": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scanner"
+      },
+      "description": "One entry per scanner and category. In one scope, a scanner turned on per resource, such as per repository, is enabled when it is on for at least one resource, and coverage_pct gives the share it covers. When the system has scopes, the top-level enabled is true only when the scanner is enabled in every scope"
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scope"
+      },
+      "description": "One entry per account or subscription. Each entry lists that account's scanners"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "count": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "pct": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "scanner": {
+      "type": "object",
+      "required": ["scanner", "category"],
+      "properties": {
+        "scanner": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$",
+          "description": "A fixed name for the scanner, such as inspector, dependabot, code_scanning, or secret_scanning"
+        },
+        "category": {
+          "enum": ["hosts", "containers", "functions", "dependencies", "code", "secrets"],
+          "description": "The kind of resource the entry covers. A scanner that covers several kinds has an entry for each"
+        },
+        "enabled": {
+          "type": ["boolean", "null"],
+          "description": "Whether the scanner is turned on for this category. A scanner turned on per resource, such as per repository, is on when it covers at least one resource"
+        },
+        "resources_present": {
+          "type": ["boolean", "null"],
+          "description": "Whether there are resources the scanner could cover. When false, coverage_pct has none to count"
+        },
+        "resource_count": {
+          "$ref": "#/$defs/count",
+          "description": "Resources the scanner could cover"
+        },
+        "scanned_resource_count": {
+          "$ref": "#/$defs/count",
+          "description": "Resources counted in resource_count that the scanner covers"
+        },
+        "coverage_pct": {
+          "$ref": "#/$defs/pct",
+          "description": "Percentage of resources the scanner covers. Null when there are none"
+        },
+        "open_critical_present": {
+          "type": ["boolean", "null"],
+          "description": "Whether the scanner has open critical findings"
+        },
+        "open_high_present": {
+          "type": ["boolean", "null"],
+          "description": "Whether the scanner has open high findings"
+        },
+        "overdue_present": {
+          "type": ["boolean", "null"],
+          "description": "Whether the scanner has overdue findings"
+        },
+        "open_critical_count": {
+          "$ref": "#/$defs/count",
+          "description": "Open findings the scanner rates critical, using its own severity rating."
+        },
+        "open_high_count": {
+          "$ref": "#/$defs/count",
+          "description": "Open findings the scanner rates high, using its own severity rating."
+        },
+        "open_medium_count": {
+          "$ref": "#/$defs/count",
+          "description": "Open findings the scanner rates medium, using its own severity rating."
+        },
+        "open_low_count": {
+          "$ref": "#/$defs/count",
+          "description": "Open findings the scanner rates low, using its own severity rating."
+        },
+        "overdue_critical_count": {
+          "$ref": "#/$defs/count",
+          "description": "Critical findings open more than 30 days"
+        },
+        "overdue_high_count": {
+          "$ref": "#/$defs/count",
+          "description": "High findings open more than 90 days"
+        }
+      },
+      "additionalProperties": false
+    },
+    "scope": {
+      "type": "object",
+      "required": ["id", "kind"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The account or subscription ID"
+        },
+        "kind": {
+          "enum": ["account", "subscription"],
+          "description": "Whether this entry is an account or a subscription."
+        },
+        "scanners": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/scanner"
+          },
+          "description": "The scanners for this scope alone, with the same fields"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

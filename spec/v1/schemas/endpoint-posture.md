@@ -25,6 +25,7 @@ An artifact is collected at the trust, audit, or internal level. `organization_i
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evidencepack.org/types/evidencepack/endpoint-posture@v1.json",
   "description": "Normalized device management and endpoint security evidence. Every metric is optional. An absent metric has no usable reading, and availability records why. Below the audit level, counts that grow with the fleet are left out, and devices_present is written instead. When a device's reading is unknown because a field the collector reads was missing, the percentage still counts the other devices, and it carries a partial gap.",
   "type": "object",
   "required": ["schema_version", "collected_at", "provider", "scope", "availability"],
@@ -70,7 +71,8 @@ An artifact is collected at the trust, audit, or internal level. `organization_i
           "description": "How recently a device must have reported to count"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Which devices these readings cover and how current they must be."
     },
     "fleet": {
       "type": "object",
@@ -101,12 +103,14 @@ An artifact is collected at the trust, audit, or internal level. `organization_i
             "$ref": "#/$defs/os_family"
           },
           "additionalProperties": {
-            "$ref": "#/$defs/count"
+            "$ref": "#/$defs/count",
+            "description": "Devices in scope with this OS family."
           },
           "description": "Devices in scope by operating system family"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Totals for the devices in scope."
     },
     "compliance": {
       "type": "object",
@@ -131,7 +135,8 @@ An artifact is collected at the trust, audit, or internal level. `organization_i
       "dependentRequired": {
         "compliant_pct": ["basis"]
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Device compliance with the provider's policy or a named baseline."
     },
     "hardening": {
       "type": "object",
@@ -149,7 +154,8 @@ An artifact is collected at the trust, audit, or internal level. `organization_i
           "description": "Percentage of devices where the host firewall is on, out of the devices whose reading passed or failed. Devices that are unknown or not applicable are left out. At the audit level, metric_coverage[\"hardening.firewall_enabled_pct\"] counts the devices by outcome"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Device security settings."
     },
     "patching": {
       "type": "object",
@@ -178,7 +184,8 @@ An artifact is collected at the trust, audit, or internal level. `organization_i
       "dependentRequired": {
         "os_baseline_compliant_pct": ["baseline_id"]
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "OS support and patch level."
     },
     "protection": {
       "type": "object",
@@ -200,7 +207,8 @@ An artifact is collected at the trust, audit, or internal level. `organization_i
           "description": "Percentage of devices where an EDR agent is installed, running, and reporting, out of the devices whose reading passed or failed. Devices that are unknown or not applicable are left out. At the audit level, metric_coverage[\"protection.edr_healthy_pct\"] counts the devices by outcome"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Antimalware and endpoint detection and response (EDR) coverage."
     },
     "metric_coverage": {
       "type": "object",
@@ -241,7 +249,8 @@ An artifact is collected at the trust, audit, or internal level. `organization_i
       "type": "array",
       "items": {
         "$ref": "#/$defs/device"
-      }
+      },
+      "description": "Readings for each device."
     }
   },
   "allOf": [
@@ -481,16 +490,20 @@ An artifact is collected at the trust, audit, or internal level. `organization_i
       "required": ["passing_device_count", "failing_device_count", "unknown_device_count", "not_applicable_device_count"],
       "properties": {
         "passing_device_count": {
-          "$ref": "#/$defs/count"
+          "$ref": "#/$defs/count",
+          "description": "Devices whose reading passed for this percentage."
         },
         "failing_device_count": {
-          "$ref": "#/$defs/count"
+          "$ref": "#/$defs/count",
+          "description": "Devices whose reading failed for this percentage."
         },
         "unknown_device_count": {
-          "$ref": "#/$defs/count"
+          "$ref": "#/$defs/count",
+          "description": "Devices that could not be read for this percentage."
         },
         "not_applicable_device_count": {
-          "$ref": "#/$defs/count"
+          "$ref": "#/$defs/count",
+          "description": "Devices that this percentage does not apply to."
         }
       },
       "additionalProperties": false
@@ -551,14 +564,16 @@ An artifact is collected at the trust, audit, or internal level. `organization_i
               "type": "string"
             }
           },
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "The user the provider records as this device's primary user."
         },
         "management_state": {
           "description": "Whether the provider manages the device: managed, unmanaged, retired, or unknown when the provider does not say.",
           "enum": ["managed", "unmanaged", "retired", "unknown"]
         },
         "in_scope": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Whether the device counts toward the fleet readings."
         },
         "created_at": {
           "description": "When the provider first recorded the device.",
@@ -575,7 +590,8 @@ An artifact is collected at the trust, audit, or internal level. `organization_i
           },
           "additionalProperties": {
             "$ref": "#/$defs/control"
-          }
+          },
+          "description": "This device's reading for each control."
         },
         "local_admin_accounts": {
           "type": "array",
@@ -592,7 +608,8 @@ An artifact is collected at the trust, audit, or internal level. `organization_i
               }
             },
             "additionalProperties": false
-          }
+          },
+          "description": "Accounts on the device with local admin rights."
         },
         "findings": {
           "type": "array",
@@ -630,7 +647,8 @@ An artifact is collected at the trust, audit, or internal level. `organization_i
               }
             },
             "additionalProperties": false
-          }
+          },
+          "description": "Control issues recorded for this device."
         },
         "protection_modules": {
           "type": "array",
@@ -643,13 +661,16 @@ An artifact is collected at the trust, audit, or internal level. `organization_i
                 "enum": ["antimalware", "edr", "firewall", "device_control"]
               },
               "installed": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether the module is installed on the device."
               },
               "enabled": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether the module is turned on."
               },
               "healthy": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether the module is running and working normally."
               },
               "observed_at": {
                 "description": "When the module's state was last reported.",
@@ -657,7 +678,8 @@ An artifact is collected at the trust, audit, or internal level. `organization_i
               }
             },
             "additionalProperties": false
-          }
+          },
+          "description": "Security modules on this device and their state."
         }
       },
       "additionalProperties": false

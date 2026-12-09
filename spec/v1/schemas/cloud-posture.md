@@ -21,6 +21,7 @@ An artifact is collected at the trust, audit, or internal level. `accounts_expec
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evidencepack.org/types/evidencepack/cloud-posture@v1.json",
   "type": "object",
   "required": ["schema_version", "collected_at", "provider", "accounts"],
   "properties": {
@@ -102,7 +103,8 @@ An artifact is collected at the trust, audit, or internal level. `accounts_expec
                 "maximum": 100,
                 "description": "Percentage of storage resources that refuse traffic from the public internet: public network access is turned off, or only listed networks and private endpoints may connect"
               }
-            }
+            },
+            "description": "Storage encryption, anonymous access, and network access for the account."
           },
           "database": {
             "type": ["object", "null"],
@@ -149,7 +151,8 @@ An artifact is collected at the trust, audit, or internal level. `accounts_expec
                 "maximum": 100,
                 "description": "Percentage of databases that run across availability zones. It is evidence about configuration only and does not show that recovery works. Null when the account has no databases"
               }
-            }
+            },
+            "description": "Security and availability of the account's managed databases."
           },
           "logging": {
             "type": ["object", "null"],
@@ -172,7 +175,8 @@ An artifact is collected at the trust, audit, or internal level. `accounts_expec
                 "deprecated": true,
                 "description": "Deprecated alias of audit_log_all_regions, with the same value. Removed in v2"
               }
-            }
+            },
+            "description": "Audit logging for the account."
           },
           "network": {
             "type": ["object", "null"],
@@ -208,7 +212,8 @@ An artifact is collected at the trust, audit, or internal level. `accounts_expec
                 "maximum": 100,
                 "description": "Percentage of security groups or network security groups (firewall rules on Google Cloud) that let a connection to port 3389 in from any address, with their rules applied as the cloud applies them, so a deny rule processed first closes the port. Any address means every IPv4 or IPv6 address, or the cloud's tag for the internet"
               }
-            }
+            },
+            "description": "Internet exposure of the account's security groups."
           },
           "backup": {
             "type": ["object", "null"],
@@ -218,7 +223,8 @@ An artifact is collected at the trust, audit, or internal level. `accounts_expec
                 "minimum": 0,
                 "description": "Minimum backup retention period across all backup-enabled resources (days). Null when no resource has backups enabled. Left out with a gap when a read failed"
               }
-            }
+            },
+            "description": "Backup retention for the account."
           },
           "threat_detection": {
             "type": ["object", "null"],
@@ -227,7 +233,8 @@ An artifact is collected at the trust, audit, or internal level. `accounts_expec
                 "type": ["boolean", "null"],
                 "description": "True when threat detection, such as Amazon GuardDuty, is on in every enabled region"
               }
-            }
+            },
+            "description": "Threat detection for the account."
           },
           "iam": {
             "type": ["object", "null"],
@@ -298,7 +305,8 @@ An artifact is collected at the trust, audit, or internal level. `accounts_expec
             }
           }
         }
-      }
+      },
+      "description": "Security posture for each cloud account in scope."
     },
     "workforce_sign_in": {
       "type": ["object", "null"],
