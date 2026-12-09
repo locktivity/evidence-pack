@@ -53,6 +53,8 @@ The content schemas for the types that profiles check are in `spec/v1/schemas/` 
 | [tls.md](spec/v1/schemas/tls.md) | TLS configuration of a list of endpoints |
 | [control-mapping.md](spec/v1/schemas/control-mapping.md) | Links from evidence in a pack to profile requirements |
 
+Each posture type's JSON Schema sits beside its page as `<name>.v1.json`, and is served at `https://evidencepack.org/types/evidencepack/<name>@v1.json`, the URL in its `$id`. The schemas are copied from the epack SDK release in `scripts/epack-version.txt` by `node scripts/sync-schemas.mjs <epack checkout>`, and CI fails when they differ. The copies leave out epack's `x-epack-*` keywords, and a field the SDK describes only in `x-epack-summary` gets that text as its `description`.
+
 ## Conformance
 
 Conformance is defined by:

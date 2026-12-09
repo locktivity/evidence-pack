@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evidencepack.org/types/evidencepack/cloud-posture@v1.json",
+  "type": "object",
+  "required": ["schema_version", "collected_at", "provider", "accounts"],
+  "properties": {
+    "schema_version": {
+      "description": "Version of this schema, always 1.0.0.",
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "collected_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when data was collected"
+    },
+    "provider": {
+      "type": "string",
+      "enum": ["aws", "gcp", "azure", "other"],
+      "description": "Cloud provider vendor"
+    },
+    "accounts_expected": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Number of accounts the collection was configured to cover"
+    },
+    "all_accounts_collected": {
+      "type": ["boolean", "null"],
+      "description": "Whether every account the collection was configured to cover answered"
+    },
+    "accounts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "Account/project/subscription identifier"
+          },
+          "storage": {
+            "type": ["object", "null"],
+            "properties": {
+              "storage_resources_present": {
+                "type": ["boolean", "null"],
+                "description": "Whether the account has any storage resources. When false, the storage percentages are null"
+              },
+              "storage_resource_count": {
+                "type": ["integer", "null"],
+                "minimum": 0,
+                "description": "Storage resources the storage percentages count, such as S3 buckets or Azure storage accounts"
+              },
+              "encrypted_storage_resource_count": {
+                "type": ["integer", "null"],
+                "minimum": 0,
+                "description": "Storage resources encrypted at rest, with a key the provider manages or one the customer manages"
+              },
+              "public_access_blocked_storage_resource_count": {
+                "type": ["integer", "null"],
+                "minimum": 0,
+                "description": "Storage resources that refuse anonymous access to their data, such as S3 Block Public Access or Azure storage with blob public access turned off. Whether the internet can reach the resource at all is network_restricted_storage_resource_count"
+              },
+              "network_restricted_storage_resource_count": {
+                "type": ["integer", "null"],
+                "minimum": 0,
+                "description": "Storage resources that refuse traffic from the public internet: public network access is turned off, or only listed networks and private endpoints may connect"
+              },
+              "encryption_pct": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Percentage of storage resources encrypted at rest, with a key the provider manages or one the customer manages"
+              },
+              "public_access_blocked_pct": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Percentage of storage resources that refuse anonymous access to their data. Whether the internet can reach the resource at all is network_restricted_pct"
+              },
+              "network_restricted_pct": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Percentage of storage resources that refuse traffic from the public internet: public network access is turned off, or only listed networks and private endpoints may connect"
+              }
+            },
+            "description": "Storage encryption, anonymous access, and network access for the account."
+          },
+          "database": {
+            "type": ["object", "null"],
+            "properties": {
+              "databases_present": {
+                "type": ["boolean", "null"],
+                "description": "Whether the account has any managed databases, such as RDS instances, Aurora clusters, or Azure SQL databases. When false, the database percentages are null"
+              },
+              "database_count": {
+                "type": ["integer", "null"],
+                "minimum": 0,
+                "description": "Managed databases in the account. The database percentages count these"
+              },
+              "encrypted_database_count": {
+                "type": ["integer", "null"],
+                "minimum": 0,
+                "description": "Databases encrypted at rest, judged by the storage encryption type where the provider reports one"
+              },
+              "encryption_pct": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Percentage of databases encrypted at rest. Null when the account has no databases"
+              },
+              "public_access_blocked_database_count": {
+                "type": ["integer", "null"],
+                "minimum": 0,
+                "description": "Databases that cannot be reached from the public internet"
+              },
+              "public_access_blocked_pct": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Percentage of databases that cannot be reached from the public internet. Null when the account has no databases"
+              },
+              "multi_az_database_count": {
+                "type": ["integer", "null"],
+                "minimum": 0,
+                "description": "Databases that run across availability zones. For Aurora, this is read from the cluster"
+              },
+              "multi_az_pct": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Percentage of databases that run across availability zones. It is evidence about configuration only and does not show that recovery works. Null when the account has no databases"
+              }
+            },
+            "description": "Security and availability of the account's managed databases."
+          },
+          "logging": {
+            "type": ["object", "null"],
+            "properties": {
+              "audit_log_enabled": {
+                "type": ["boolean", "null"],
+                "description": "Whether an account-wide audit log of management activity is enabled, for example CloudTrail, Cloud Audit Logs, or an exported Azure Activity Log"
+              },
+              "audit_log_all_regions": {
+                "type": ["boolean", "null"],
+                "description": "Whether the audit log covers every region the account uses. True where the provider's audit log is global"
+              },
+              "cloudtrail_enabled": {
+                "type": ["boolean", "null"],
+                "deprecated": true,
+                "description": "Deprecated alias of audit_log_enabled, with the same value. Removed in v2"
+              },
+              "cloudtrail_multiregion": {
+                "type": ["boolean", "null"],
+                "deprecated": true,
+                "description": "Deprecated alias of audit_log_all_regions, with the same value. Removed in v2"
+              }
+            },
+            "description": "Audit logging for the account."
+          },
+          "network": {
+            "type": ["object", "null"],
+            "properties": {
+              "security_groups_present": {
+                "type": ["boolean", "null"],
+                "description": "Whether the account has any security groups or network security groups, or firewall rules on Google Cloud. When false, the network percentages are null"
+              },
+              "security_group_count": {
+                "type": ["integer", "null"],
+                "minimum": 0,
+                "description": "Security groups or network security groups, or firewall rules on Google Cloud. The network percentages count these"
+              },
+              "ssh_open_security_group_count": {
+                "type": ["integer", "null"],
+                "minimum": 0,
+                "description": "Security groups that let a connection to port 22 in from any address, with their rules applied as the cloud applies them, so a deny rule processed first closes the port. Any address means every IPv4 or IPv6 address, or the cloud's tag for the internet. Each security group is judged on its own rules. Network ACLs and other subnet-level rules are not considered."
+              },
+              "rdp_open_security_group_count": {
+                "type": ["integer", "null"],
+                "minimum": 0,
+                "description": "Security groups that let a connection to port 3389 in from any address, with their rules applied as the cloud applies them, so a deny rule processed first closes the port. Any address means every IPv4 or IPv6 address, or the cloud's tag for the internet. Each security group is judged on its own rules. Network ACLs and other subnet-level rules are not considered."
+              },
+              "ssh_open_to_world_pct": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Percentage of security groups or network security groups (firewall rules on Google Cloud) that let a connection to port 22 in from any address, with their rules applied as the cloud applies them, so a deny rule processed first closes the port. Any address means every IPv4 or IPv6 address, or the cloud's tag for the internet"
+              },
+              "rdp_open_to_world_pct": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Percentage of security groups or network security groups (firewall rules on Google Cloud) that let a connection to port 3389 in from any address, with their rules applied as the cloud applies them, so a deny rule processed first closes the port. Any address means every IPv4 or IPv6 address, or the cloud's tag for the internet"
+              }
+            },
+            "description": "Internet exposure of the account's security groups."
+          },
+          "backup": {
+            "type": ["object", "null"],
+            "properties": {
+              "retention_days_min": {
+                "type": ["integer", "null"],
+                "minimum": 0,
+                "description": "Minimum backup retention period across all backup-enabled resources (days). Null when no resource has backups enabled. Left out with a gap when a read failed"
+              }
+            },
+            "description": "Backup retention for the account."
+          },
+          "threat_detection": {
+            "type": ["object", "null"],
+            "properties": {
+              "enabled": {
+                "type": ["boolean", "null"],
+                "description": "True when threat detection, such as Amazon GuardDuty, is on in every enabled region"
+              }
+            },
+            "description": "Threat detection for the account."
+          },
+          "iam": {
+            "type": ["object", "null"],
+            "deprecated": true,
+            "description": "Kept for profiles written before epack v0.10.0, and to be removed in a later release. These values are in evidencepack/access-posture@v1 now",
+            "properties": {
+              "user_count": {
+                "type": ["integer", "null"],
+                "minimum": 0,
+                "deprecated": true,
+                "description": "Number of human user identities that can sign in to the account. mfa_coverage_pct counts these users. The same value is members.local_member_count in evidencepack/access-posture@v1"
+              },
+              "mfa_coverage_pct": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "maximum": 100,
+                "deprecated": true,
+                "description": "Percentage of human user identities that can sign in to the account and have MFA enabled. The same value is members.local_mfa_coverage_pct in evidencepack/access-posture@v1"
+              },
+              "root_mfa_enabled": {
+                "type": ["boolean", "null"],
+                "deprecated": true,
+                "description": "Whether the account's highest-privilege owner identity (the AWS root user, a Google Cloud organization administrator, an Azure Global Administrator) has MFA enabled. In evidencepack/access-posture@v1, it is true when root.root_mfa_coverage_pct is 100"
+              },
+              "root_access_protected": {
+                "type": ["boolean", "null"],
+                "deprecated": true,
+                "description": "Whether the account's highest-privilege owner identity (the AWS root user, a Google Cloud organization administrator, an Azure Global Administrator) is protected from password-only use, by MFA or by having no standing credentials. In evidencepack/access-posture@v1, it is true when root.root_mfa_coverage_pct is 100 and root.root_access_keys_present is false"
+              },
+              "access_key_user_count": {
+                "type": ["integer", "null"],
+                "minimum": 0,
+                "deprecated": true,
+                "description": "Number of users with an active long-lived programmatic credential (access keys, service account keys, client secrets). access_key_rotation_compliant_pct counts these users. The same value is credentials.credential_count in evidencepack/access-posture@v1"
+              },
+              "access_key_rotation_compliant_pct": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "maximum": 100,
+                "deprecated": true,
+                "description": "Percentage of users with an active long-lived programmatic credential (access keys, service account keys, client secrets) whose active credentials are all rotated within policy (typically 90 days). In evidencepack/access-posture@v1, credentials.rotation_overdue_pct counts the keys not rotated in time instead"
+              },
+              "saml_provider_count": {
+                "type": ["integer", "null"],
+                "minimum": 0,
+                "deprecated": true,
+                "description": "Number of SAML identity providers the account trusts directly for sign-in. A provider created by a workforce sign-in service such as AWS IAM Identity Center is not counted. Nothing in evidencepack/access-posture@v1 replaces it"
+              }
+            }
+          },
+          "vuln_scanning": {
+            "type": ["object", "null"],
+            "deprecated": true,
+            "description": "Kept for profiles written before epack v0.10.0, and to be removed in a later release. These values are in evidencepack/vuln-scanning@v1 now",
+            "properties": {
+              "enabled": {
+                "type": ["boolean", "null"],
+                "deprecated": true,
+                "description": "Whether vulnerability scanning is enabled (Inspector/Security Command Center/Defender). In evidencepack/vuln-scanning@v1, each entry in scanners has its own enabled value"
+              },
+              "unpatched_pct": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "maximum": 100,
+                "deprecated": true,
+                "description": "Percentage of scanned resources with unpatched vulnerabilities. Nothing in evidencepack/vuln-scanning@v1 replaces it"
+              }
+            }
+          }
+        }
+      },
+      "description": "Security posture for each cloud account in scope."
+    },
+    "workforce_sign_in": {
+      "type": ["object", "null"],
+      "deprecated": true,
+      "description": "A central sign-in service that signs people in to the accounts, such as AWS IAM Identity Center. Left out when the collector does not report one. Kept for profiles written before epack v0.10.0, and to be removed in a later release. These values are in evidencepack/access-posture@v1 now",
+      "properties": {
+        "in_use": {
+          "type": ["boolean", "null"],
+          "deprecated": true,
+          "description": "Whether people can sign in to any of the accounts through the workforce sign-in service. The same value is sign_in.sso_configured in evidencepack/access-posture@v1"
+        },
+        "user_count": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "deprecated": true,
+          "description": "Number of users in the workforce sign-in service's directory. The same value is members.sso_member_count in evidencepack/access-posture@v1"
+        },
+        "mfa_source": {
+          "type": ["string", "null"],
+          "enum": ["sign_in_service", "external_idp", "unknown", null],
+          "deprecated": true,
+          "description": "Where the workforce sign-in service's users have MFA set. It is sign_in_service when the service itself sets it, external_idp when an external identity provider that the users come from sets it, and unknown when the collector cannot tell. Nothing in evidencepack/access-posture@v1 replaces it"
+        }
+      }
+    }
+  }
+}

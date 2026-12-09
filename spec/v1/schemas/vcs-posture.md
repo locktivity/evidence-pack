@@ -21,6 +21,7 @@ An artifact is collected at the trust, audit, or internal level. The fields whos
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evidencepack.org/types/evidencepack/vcs-posture@v1.json",
   "type": "object",
   "required": ["schema_version", "collected_at", "provider", "organization"],
   "properties": {

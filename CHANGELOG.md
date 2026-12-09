@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **JSON Schema files** for the eight posture types, as
+  `spec/v1/schemas/<name>.v1.json`. Each schema's `$id` is its URL on
+  evidencepack.org, `https://evidencepack.org/types/evidencepack/<name>@v1.json`,
+  and the JSON block in each page carries the same `$id`
+- Descriptions for the 75 fields in access-posture, cloud-posture,
+  email-dns, endpoint-posture, tls, and vuln-scanning that had none. Each
+  is the field's summary in the epack SDK
+- `scripts/sync-schemas.mjs` copies the schemas from an epack checkout, and
+  a CI check fails when they differ from the release in
+  `scripts/epack-version.txt`
 - **Cloud posture schema** (spec/v1/schemas/cloud-posture.md)
   - `logging.audit_log_enabled`: an account-wide audit log of management
     activity is enabled

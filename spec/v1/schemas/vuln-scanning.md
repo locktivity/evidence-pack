@@ -27,16 +27,19 @@ When a system has several accounts or subscriptions, `scanners` holds totals acr
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evidencepack.org/types/evidencepack/vuln-scanning@v1.json",
   "description": "Normalized vulnerability scanning evidence for one system, such as AWS or GitHub. Each entry in scanners gives one scanner's coverage and its open findings by severity. A finding is overdue when it is critical and open more than 30 days, or high and open more than 90 days. When a system has several accounts, scanners holds totals across all of them, and scopes lists each account at the audit level. A *_present flag is then true when it is true in any scope. Every metric is optional. Below the audit level, counts are left out, and the *_present flags are written instead",
   "type": "object",
   "required": ["schema_version", "collected_at", "provider", "scanners"],
   "properties": {
     "schema_version": {
       "type": "string",
-      "pattern": "^1\\.\\d+\\.\\d+$"
+      "pattern": "^1\\.\\d+\\.\\d+$",
+      "description": "Output schema version this artifact was emitted at."
     },
     "collected_at": {
-      "$ref": "#/$defs/timestamp"
+      "$ref": "#/$defs/timestamp",
+      "description": "When the collection ran."
     },
     "provider": {
       "type": "string",
@@ -155,7 +158,8 @@ When a system has several accounts or subscriptions, `scanners` holds totals acr
           "description": "The account or subscription ID"
         },
         "kind": {
-          "enum": ["account", "subscription"]
+          "enum": ["account", "subscription"],
+          "description": "Whether this entry is an account or a subscription."
         },
         "scanners": {
           "type": "array",

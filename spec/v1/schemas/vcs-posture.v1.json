@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evidencepack.org/types/evidencepack/vcs-posture@v1.json",
+  "type": "object",
+  "required": ["schema_version", "collected_at", "provider", "organization"],
+  "properties": {
+    "schema_version": {
+      "description": "Version of this schema, always 1.0.0.",
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "collected_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when data was collected"
+    },
+    "provider": {
+      "type": "string",
+      "enum": ["github", "gitlab", "bitbucket", "azure_devops", "other"],
+      "description": "Version control provider"
+    },
+    "organization": {
+      "type": "string",
+      "description": "Organization, group, or workspace name"
+    },
+    "repositories_present": {
+      "type": ["boolean", "null"],
+      "description": "Whether the scan covered any repositories. When false, the branch protection percentages are null"
+    },
+    "repository_count": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Repositories in the organization that the include and exclude patterns could select"
+    },
+    "scanned_repository_count": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Repositories the scan covered. The branch protection percentages count these"
+    },
+    "repo_coverage_pct": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Percentage of repositories covered by the scan (based on include/exclude patterns)"
+    },
+    "branch_protection": {
+      "type": ["object", "null"],
+      "description": "Coverage percentages for branch protection rules on default branches",
+      "properties": {
+        "pr_required_repository_count": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Scanned repositories requiring pull requests before merge"
+        },
+        "approving_reviews_repository_count": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Scanned repositories requiring at least one approving review"
+        },
+        "status_checks_repository_count": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Scanned repositories requiring status checks to pass"
+        },
+        "signed_commits_repository_count": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Scanned repositories requiring signed commits"
+        },
+        "pr_required_pct": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Percentage of repos requiring pull requests before merge"
+        },
+        "approving_reviews_pct": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Percentage of repos requiring at least one approving review"
+        },
+        "status_checks_pct": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Percentage of repos requiring status checks to pass"
+        },
+        "signed_commits_pct": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Percentage of repos requiring signed commits"
+        }
+      }
+    },
+    "org_security": {
+      "type": ["object", "null"],
+      "deprecated": true,
+      "description": "Kept for profiles written before epack v0.10.0, and to be removed in a later release. These values are in evidencepack/access-posture@v1 now",
+      "properties": {
+        "two_factor_required": {
+          "type": ["boolean", "null"],
+          "deprecated": true,
+          "description": "Whether organization requires 2FA for all members. The same value is sign_in.mfa_required in evidencepack/access-posture@v1"
+        }
+      }
+    },
+    "security_features": {
+      "type": ["object", "null"],
+      "deprecated": true,
+      "description": "Coverage percentages for security scanning features. Kept for profiles written before epack v0.10.0, and to be removed in a later release. These values are in evidencepack/vuln-scanning@v1 now",
+      "properties": {
+        "vuln_alerts_pct": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100,
+          "deprecated": true,
+          "description": "Percentage of repos with dependency vulnerability alerts enabled. In evidencepack/vuln-scanning@v1, the same value is the coverage_pct of the dependency scanner's entry in scanners"
+        },
+        "secret_scanning_pct": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100,
+          "deprecated": true,
+          "description": "Percentage of repos with secret scanning enabled. In evidencepack/vuln-scanning@v1, the same value is the coverage_pct of the secret scanner's entry in scanners"
+        },
+        "code_scanning_pct": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100,
+          "deprecated": true,
+          "description": "Percentage of repos with code scanning (SAST) enabled. In evidencepack/vuln-scanning@v1, the same value is the coverage_pct of the code scanner's entry in scanners"
+        }
+      }
+    }
+  }
+}

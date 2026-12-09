@@ -1,0 +1,27 @@
+name: Schemas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  match-epack:
+    name: Match the epack schemas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: version
+        run: echo "tag=$(cat scripts/epack-version.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: locktivity/epack
+          ref: ${{ steps.version.outputs.tag }}
+          path: epack
+          persist-credentials: false
+      - run: node scripts/sync-schemas.mjs epack --check

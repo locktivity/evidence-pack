@@ -15,7 +15,7 @@ Only `schema_version`, `collected_at`, `domains`, and each domain's `domain` are
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/locktivity/epack-collector-email-dns/docs/schema/v1.0.0.json",
+  "$id": "https://evidencepack.org/types/evidencepack/email-dns@v1.json",
   "title": "Email DNS Posture",
   "description": "Email DNS security posture for a list of domains",
   "type": "object",
@@ -35,13 +35,16 @@ Only `schema_version`, `collected_at`, `domains`, and each domain's `domain` are
       "type": "array",
       "items": {
         "$ref": "#/$defs/DomainResult"
-      }
+      },
+      "description": "Email authentication posture for each domain."
     },
     "summary": {
-      "$ref": "#/$defs/Summary"
+      "$ref": "#/$defs/Summary",
+      "description": "Email authentication coverage across all domains."
     },
     "diagnostics": {
-      "$ref": "#/$defs/Diagnostics"
+      "$ref": "#/$defs/Diagnostics",
+      "description": "Errors and warnings raised during collection."
     }
   },
   "$defs": {
@@ -57,28 +60,33 @@ Only `schema_version`, `collected_at`, `domains`, and each domain's `domain` are
           "type": "array",
           "items": {
             "$ref": "#/$defs/MXRecord"
-          }
+          },
+          "description": "Mail servers that receive mail for the domain."
         },
         "spf": {
           "oneOf": [
             { "$ref": "#/$defs/SPFRecord" },
             { "type": "null" }
-          ]
+          ],
+          "description": "The domain's SPF record. It lists the servers allowed to send mail for the domain."
         },
         "dmarc": {
           "oneOf": [
             { "$ref": "#/$defs/DMARCRecord" },
             { "type": "null" }
-          ]
+          ],
+          "description": "The DMARC record and the policy it sets for mail that fails authentication."
         },
         "dkim": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/DKIMRecord"
-          }
+          },
+          "description": "DKIM signing keys published for the domain."
         },
         "assessment": {
-          "$ref": "#/$defs/Assessment"
+          "$ref": "#/$defs/Assessment",
+          "description": "Email authentication assessment for the domain."
         },
         "errors": {
           "description": "Problems the collector hit while reading this domain's DNS records, such as a lookup that timed out.",

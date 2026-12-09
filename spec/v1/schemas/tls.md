@@ -15,7 +15,7 @@ Only `schema_version`, `collected_at`, `endpoints`, and each endpoint's `host` a
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "evidencepack/tls@v1",
+  "$id": "https://evidencepack.org/types/evidencepack/tls@v1.json",
   "title": "TLS posture",
   "type": "object",
   "additionalProperties": false,
@@ -34,14 +34,18 @@ Only `schema_version`, `collected_at`, `endpoints`, and each endpoint's `host` a
     "endpoints": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/endpoint_result"
-      }
+        "$ref": "#/$defs/endpoint_result",
+        "description": "TLS posture for one configured endpoint."
+      },
+      "description": "TLS posture for each configured endpoint."
     },
     "summary": {
-      "$ref": "#/$defs/summary"
+      "$ref": "#/$defs/summary",
+      "description": "TLS posture across all configured endpoints."
     },
     "diagnostics": {
-      "$ref": "#/$defs/diagnostics"
+      "$ref": "#/$defs/diagnostics",
+      "description": "Errors and warnings raised during collection."
     }
   },
   "$defs": {
@@ -57,19 +61,24 @@ Only `schema_version`, `collected_at`, `endpoints`, and each endpoint's `host` a
         "port": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 65535
+          "maximum": 65535,
+          "description": "TCP port of the endpoint."
         },
         "reachable": {
-          "type": ["boolean", "null"]
+          "type": ["boolean", "null"],
+          "description": "Whether a TLS 1.2 or TLS 1.3 handshake with the endpoint succeeded."
         },
         "tls": {
-          "$ref": "#/$defs/tls_details"
+          "$ref": "#/$defs/tls_details",
+          "description": "The negotiated TLS version and cipher suite, and the TLS versions the endpoint supports."
         },
         "certificate": {
-          "$ref": "#/$defs/certificate"
+          "$ref": "#/$defs/certificate",
+          "description": "The leaf certificate presented by the endpoint."
         },
         "assessment": {
-          "$ref": "#/$defs/assessment"
+          "$ref": "#/$defs/assessment",
+          "description": "TLS assessment for the endpoint."
         },
         "errors": {
           "description": "Problems the collector hit while connecting to this endpoint.",
@@ -93,7 +102,8 @@ Only `schema_version`, `collected_at`, `endpoints`, and each endpoint's `host` a
           "type": "string"
         },
         "protocol_support": {
-          "$ref": "#/$defs/protocol_support"
+          "$ref": "#/$defs/protocol_support",
+          "description": "Which TLS versions the endpoint supports."
         }
       }
     },
@@ -102,16 +112,20 @@ Only `schema_version`, `collected_at`, `endpoints`, and each endpoint's `host` a
       "additionalProperties": false,
       "properties": {
         "tls_1_0": {
-          "type": ["boolean", "null"]
+          "type": ["boolean", "null"],
+          "description": "Whether the endpoint supports TLS 1.0."
         },
         "tls_1_1": {
-          "type": ["boolean", "null"]
+          "type": ["boolean", "null"],
+          "description": "Whether the endpoint supports TLS 1.1."
         },
         "tls_1_2": {
-          "type": ["boolean", "null"]
+          "type": ["boolean", "null"],
+          "description": "Whether the endpoint supports TLS 1.2."
         },
         "tls_1_3": {
-          "type": ["boolean", "null"]
+          "type": ["boolean", "null"],
+          "description": "Whether the endpoint supports TLS 1.3."
         }
       }
     },
@@ -143,7 +157,8 @@ Only `schema_version`, `collected_at`, `endpoints`, and each endpoint's `host` a
           "format": "date-time"
         },
         "expires_in_days": {
-          "type": ["integer", "null"]
+          "type": ["integer", "null"],
+          "description": "Whole days until the certificate expires. A negative value means it has expired."
         },
         "dns_names": {
           "description": "The hostnames the certificate is valid for, from its subject alternative names.",
@@ -174,13 +189,16 @@ Only `schema_version`, `collected_at`, `endpoints`, and each endpoint's `host` a
         },
         "chain_length": {
           "type": ["integer", "null"],
-          "minimum": 1
+          "minimum": 1,
+          "description": "Certificates presented in the chain, including the leaf."
         },
         "trusted_chain": {
-          "type": ["boolean", "null"]
+          "type": ["boolean", "null"],
+          "description": "Whether the certificate chains to a trusted root."
         },
         "hostname_valid": {
-          "type": ["boolean", "null"]
+          "type": ["boolean", "null"],
+          "description": "Whether the certificate matches the endpoint's hostname."
         }
       }
     },
@@ -189,22 +207,28 @@ Only `schema_version`, `collected_at`, `endpoints`, and each endpoint's `host` a
       "additionalProperties": false,
       "properties": {
         "certificate_valid": {
-          "type": ["boolean", "null"]
+          "type": ["boolean", "null"],
+          "description": "Whether the certificate is trusted and matches the endpoint's hostname. It must also be within its validity period."
         },
         "hostname_valid": {
-          "type": ["boolean", "null"]
+          "type": ["boolean", "null"],
+          "description": "Whether the certificate matches the endpoint's hostname."
         },
         "expired": {
-          "type": ["boolean", "null"]
+          "type": ["boolean", "null"],
+          "description": "Whether the certificate has expired."
         },
         "expiring_soon": {
-          "type": ["boolean", "null"]
+          "type": ["boolean", "null"],
+          "description": "Whether the certificate has not yet expired and expires within 30 days."
         },
         "modern_protocol": {
-          "type": ["boolean", "null"]
+          "type": ["boolean", "null"],
+          "description": "Whether the endpoint supports TLS 1.2 or TLS 1.3."
         },
         "legacy_protocol_supported": {
-          "type": ["boolean", "null"]
+          "type": ["boolean", "null"],
+          "description": "Whether the endpoint supports TLS 1.0 or TLS 1.1."
         },
         "issues": {
           "description": "A short description of each problem the assessment found, such as an expired certificate. Empty when there are none.",
@@ -221,67 +245,82 @@ Only `schema_version`, `collected_at`, `endpoints`, and each endpoint's `host` a
       "properties": {
         "total_endpoints": {
           "type": ["integer", "null"],
-          "minimum": 0
+          "minimum": 0,
+          "description": "Endpoints included in the scan."
         },
         "reachable_count": {
           "type": ["integer", "null"],
-          "minimum": 0
+          "minimum": 0,
+          "description": "Endpoints where a TLS 1.2 or TLS 1.3 handshake succeeded."
         },
         "reachable_pct": {
           "type": ["integer", "null"],
           "minimum": 0,
-          "maximum": 100
+          "maximum": 100,
+          "description": "Share of endpoints where a TLS 1.2 or TLS 1.3 handshake succeeded."
         },
         "certificate_valid_count": {
           "type": ["integer", "null"],
-          "minimum": 0
+          "minimum": 0,
+          "description": "Endpoints whose certificate is trusted and matches their hostname. The certificate must also be within its validity period."
         },
         "certificate_valid_pct": {
           "type": ["integer", "null"],
           "minimum": 0,
-          "maximum": 100
+          "maximum": 100,
+          "description": "Share of endpoints whose certificate is trusted and matches their hostname. The certificate must also be within its validity period."
         },
         "hostname_valid_count": {
           "type": ["integer", "null"],
-          "minimum": 0
+          "minimum": 0,
+          "description": "Endpoints whose certificate matches their hostname."
         },
         "hostname_valid_pct": {
           "type": ["integer", "null"],
           "minimum": 0,
-          "maximum": 100
+          "maximum": 100,
+          "description": "Share of endpoints whose certificate matches their hostname."
         },
         "modern_protocol_count": {
           "type": ["integer", "null"],
-          "minimum": 0
+          "minimum": 0,
+          "description": "Endpoints that support TLS 1.2 or TLS 1.3."
         },
         "modern_protocol_pct": {
           "type": ["integer", "null"],
           "minimum": 0,
-          "maximum": 100
+          "maximum": 100,
+          "description": "Share of endpoints that support TLS 1.2 or TLS 1.3."
         },
         "expiring_soon_count": {
           "type": ["integer", "null"],
-          "minimum": 0
+          "minimum": 0,
+          "description": "Endpoints whose certificate has not yet expired and expires within 30 days."
         },
         "expiring_soon_pct": {
           "type": ["integer", "null"],
           "minimum": 0,
-          "maximum": 100
+          "maximum": 100,
+          "description": "Share of endpoints whose certificate has not yet expired and expires within 30 days."
         },
         "legacy_protocol_supported_count": {
           "type": ["integer", "null"],
-          "minimum": 0
+          "minimum": 0,
+          "description": "Endpoints that support TLS 1.0 or TLS 1.1."
         },
         "legacy_protocol_supported_pct": {
           "type": ["integer", "null"],
           "minimum": 0,
-          "maximum": 100
+          "maximum": 100,
+          "description": "Share of endpoints that support TLS 1.0 or TLS 1.1."
         },
         "all_certificates_valid": {
-          "type": ["boolean", "null"]
+          "type": ["boolean", "null"],
+          "description": "Whether every endpoint has a valid certificate."
         },
         "all_modern_protocol": {
-          "type": ["boolean", "null"]
+          "type": ["boolean", "null"],
+          "description": "Whether every endpoint supports TLS 1.2 or TLS 1.3."
         }
       }
     },

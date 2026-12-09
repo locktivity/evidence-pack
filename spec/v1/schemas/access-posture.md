@@ -41,16 +41,19 @@ When a system has several accounts or subscriptions, each section holds totals a
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evidencepack.org/types/evidencepack/access-posture@v1.json",
   "description": "Normalized access evidence for one system, such as GitHub, AWS, or ClickHouse. It covers sign-in rules, members, admins, root accounts, machine credentials, and connected apps. MFA here covers only people who sign in without SSO. The identity provider's MFA for SSO sign-ins is in idp-posture. When a system has several accounts or subscriptions, the sections hold totals across all of them, and scopes lists each one at the audit level. A *_present flag is then true when it is true in any scope. Each sign_in value is then false when it is false in any scope, null when it is null in any other, and true otherwise. Every metric is optional. Below the audit level, counts are left out, and the *_present flags are written instead",
   "type": "object",
   "required": ["schema_version", "collected_at", "provider", "system_type"],
   "properties": {
     "schema_version": {
       "type": "string",
-      "pattern": "^1\\.\\d+\\.\\d+$"
+      "pattern": "^1\\.\\d+\\.\\d+$",
+      "description": "Output schema version this artifact was emitted at."
     },
     "collected_at": {
-      "$ref": "#/$defs/timestamp"
+      "$ref": "#/$defs/timestamp",
+      "description": "When the collection ran."
     },
     "provider": {
       "type": "string",
@@ -66,19 +69,24 @@ When a system has several accounts or subscriptions, each section holds totals a
       "description": "How people sign in. When the system has scopes, each value is false when it is false in any scope, null when it is null in any other, and true otherwise"
     },
     "members": {
-      "$ref": "#/$defs/members"
+      "$ref": "#/$defs/members",
+      "description": "People with an account in the system, or with a role anywhere in it, such as on one project, resource group or resource. Service users and service accounts count as credentials."
     },
     "admins": {
-      "$ref": "#/$defs/admins"
+      "$ref": "#/$defs/admins",
+      "description": "Members who can change who has access to the system, or change or delete any resource in it."
     },
     "root": {
-      "$ref": "#/$defs/root"
+      "$ref": "#/$defs/root",
+      "description": "Built-in accounts that bypass normal administration, such as the AWS root user."
     },
     "credentials": {
-      "$ref": "#/$defs/credentials"
+      "$ref": "#/$defs/credentials",
+      "description": "API keys, tokens, deploy keys, service users, and access keys."
     },
     "connected_apps": {
-      "$ref": "#/$defs/connected_apps"
+      "$ref": "#/$defs/connected_apps",
+      "description": "Third-party apps with access to the system."
     },
     "scopes": {
       "type": "array",
@@ -327,22 +335,28 @@ When a system has several accounts or subscriptions, each section holds totals a
           "description": "The account or subscription name"
         },
         "kind": {
-          "enum": ["account", "subscription"]
+          "enum": ["account", "subscription"],
+          "description": "Whether this entry is an account or a subscription."
         },
         "sign_in": {
-          "$ref": "#/$defs/sign_in"
+          "$ref": "#/$defs/sign_in",
+          "description": "How people sign in to this account or subscription."
         },
         "members": {
-          "$ref": "#/$defs/members"
+          "$ref": "#/$defs/members",
+          "description": "People who hold a role anywhere in this account or subscription, including on one resource group or resource. Service users and service accounts count as credentials."
         },
         "admins": {
-          "$ref": "#/$defs/admins"
+          "$ref": "#/$defs/admins",
+          "description": "Members whose admin role covers the whole account or subscription: they can change who has access to it, or change or delete any resource in it."
         },
         "root": {
-          "$ref": "#/$defs/root"
+          "$ref": "#/$defs/root",
+          "description": "Built-in root accounts for this account or subscription."
         },
         "credentials": {
-          "$ref": "#/$defs/credentials"
+          "$ref": "#/$defs/credentials",
+          "description": "Machine credentials in this account or subscription."
         }
       },
       "additionalProperties": false
